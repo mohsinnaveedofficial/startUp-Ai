@@ -1,34 +1,17 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Param, Req } from '@nestjs/common';
 import { BusinessPlanService } from './business-plan.service';
-import { CreateBusinessPlanDto } from './dto/create-business-plan.dto';
-import { UpdateBusinessPlanDto } from './dto/update-business-plan.dto';
 
-@Controller('business-plan')
+@Controller('startups/:startupId/business-plan')
 export class BusinessPlanController {
   constructor(private readonly businessPlanService: BusinessPlanService) {}
 
-  @Post()
-  create(@Body() createBusinessPlanDto: CreateBusinessPlanDto) {
-    return this.businessPlanService.create(createBusinessPlanDto);
+  @Post('generate')
+  create(@Param('startupId') id: string, @Req() req) {
+    return this.businessPlanService.generate(id, req.user.id);
   }
 
-  @Get()
-  findAll() {
-    return this.businessPlanService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.businessPlanService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateBusinessPlanDto: UpdateBusinessPlanDto) {
-    return this.businessPlanService.update(+id, updateBusinessPlanDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.businessPlanService.remove(+id);
+  @Get('startupId')
+  findOne(@Param('startupId') id: string, @Req() req) {
+    return this.businessPlanService.findByStartup(id, req.user.id);
   }
 }

@@ -1,26 +1,67 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupDto } from './dto/update-startup.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Startup } from './entities/startup.entity';
+import { Repository } from 'typeorm';
+import { UserService } from '../user/user.service';
+import { CompletionProgressService } from '../completion-progress/completion-progress.service';
 
 @Injectable()
 export class StartupService {
-  create(createStartupDto: CreateStartupDto) {
-    return 'This action adds a new startup';
+  constructor(
+    @InjectRepository(Startup)
+    private readonly startUprepo: Repository<Startup>,
+    private readonly userService: UserService,
+    private readonly progressService: CompletionProgressService,
+  ) {}
+  async create(userId: string, createStartupDto: CreateStartupDto) {
+    const user = await this.userService.findOne(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const startUp = this.startUprepo.create({
+      ...createStartupDto,
+      user: { id: user.id },
+    });
+    await this.progressService.create(startUp.id);
+    return this.startUprepo.save(startUp);
   }
 
-  findAll() {
-    return `This action returns all startup`;
+  async findAll(userId: string) {
+    return await this.startUprepo.find({ where: { user: { id: userId } } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} startup`;
+  async findOne(id: string, userId: string) {
+    const startup = await this.startUprepo.findOne({
+      where: { id, user: { id: userId } },
+    });
+    if (!startup) {
+      throw new NotFoundException('Startup not found');
+    }
+    return startup;
   }
 
-  update(id: number, updateStartupDto: UpdateStartupDto) {
-    return `This action updates a #${id} startup`;
+  async update(id: string, updateStartupDto: UpdateStartupDto, userId: string) {
+    const startup = await this.findOne(id, userId);
+    Object.assign(startup, updateStartupDto);
+    try {
+      const updatedStartup = await this.startUprepo.save(startup);
+      return updatedStartup;
+    } catch (error) {
+      throw new InternalServerErrorException('Startup not updated');
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} startup`;
+  async remove(id: string, userId: string) {
+    const startUp = await this.findOne(id, userId);
+    const deleted = await this.startUprepo.delete(startUp.id);
+    if (deleted.affected == 0) {
+      throw new InternalServerErrorException('StartUp not deleted');
+    }
   }
 }

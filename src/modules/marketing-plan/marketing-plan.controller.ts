@@ -1,34 +1,17 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Param, Req } from '@nestjs/common';
 import { MarketingPlanService } from './marketing-plan.service';
-import { CreateMarketingPlanDto } from './dto/create-marketing-plan.dto';
-import { UpdateMarketingPlanDto } from './dto/update-marketing-plan.dto';
 
-@Controller('marketing-plan')
+@Controller('startups/:startupId/marketing')
 export class MarketingPlanController {
   constructor(private readonly marketingPlanService: MarketingPlanService) {}
 
-  @Post()
-  create(@Body() createMarketingPlanDto: CreateMarketingPlanDto) {
-    return this.marketingPlanService.create(createMarketingPlanDto);
+  @Post('generate')
+  create(@Param('startupId') id: string, @Req() req) {
+    return this.marketingPlanService.generate(id, req.user.id);
   }
 
   @Get()
-  findAll() {
-    return this.marketingPlanService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.marketingPlanService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateMarketingPlanDto: UpdateMarketingPlanDto) {
-    return this.marketingPlanService.update(+id, updateMarketingPlanDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.marketingPlanService.remove(+id);
+  findOne(@Param('startupId') id: string, @Req() req) {
+    return this.marketingPlanService.findByStartup(id, req.user.id);
   }
 }

@@ -1,26 +1,67 @@
-import { Injectable } from '@nestjs/common';
-import { CreateBusinessPlanDto } from './dto/create-business-plan.dto';
-import { UpdateBusinessPlanDto } from './dto/update-business-plan.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { BusinessPlan } from './entities/business-plan.entity';
+import { Repository } from 'typeorm';
+import { AiService } from '../ai/ai.service';
+import { ValidationService } from '../validation/validation.service';
+import { StartupService } from '../startup/startup.service';
+import { buildBusinessPlanPrompt } from './prompts/business-plan.schema';
+import { businessPlanSchema } from './schema/business-plan.schema';
+import { CompletionProgressService } from '../completion-progress/completion-progress.service';
+import { StartupPlanSection } from '../completion-progress/enums/StartupPlanSection.enum';
 
 @Injectable()
 export class BusinessPlanService {
-  create(createBusinessPlanDto: CreateBusinessPlanDto) {
-    return 'This action adds a new businessPlan';
+  constructor(
+    @InjectRepository(BusinessPlan)
+    private readonly businessRepo: Repository<BusinessPlan>,
+    private readonly startUpService: StartupService,
+    private readonly validationService: ValidationService,
+    private readonly aiservice: AiService,
+    private readonly progressService: CompletionProgressService,
+  ) {}
+
+  async generate(startUpId: string, userId: string): Promise<BusinessPlan> {
+    const startUp = await this.startUpService.findOne(startUpId, userId);
+
+    const validation = await this.validationService.findByStartup(
+      startUp.id,
+      userId,
+    );
+
+    const { systemPrompt, userPrompt } = buildBusinessPlanPrompt(
+      startUp,
+      validation,
+    );
+    const result = await this.aiservice.generateStructure<
+      Omit<BusinessPlan, 'id' | 'startupId' | 'startup'>
+    >({ systemPrompt, userPrompt, schema: businessPlanSchema });
+    await this.businessRepo.delete({ startupId: startUp.id });
+    const plan = this.businessRepo.create({
+      startupId: startUpId,
+      ...result,
+      tam: validation.marketSize,
+    });
+
+    await this.businessRepo.save(plan);
+    await this.progressService.update(
+      startUpId,
+      StartupPlanSection.BUSINESS_PLAN,
+      100,
+    );
+
+    return plan;
   }
 
-  findAll() {
-    return `This action returns all businessPlan`;
-  }
+  async findByStartup(
+    startupId: string,
+    userId: string,
+  ): Promise<BusinessPlan> {
+    await this.startUpService.findOne(startupId, userId);
 
-  findOne(id: number) {
-    return `This action returns a #${id} businessPlan`;
-  }
-
-  update(id: number, updateBusinessPlanDto: UpdateBusinessPlanDto) {
-    return `This action updates a #${id} businessPlan`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} businessPlan`;
+    const plan = await this.businessRepo.findOneBy({ startupId });
+    if (!plan)
+      throw new NotFoundException('No business plan yet — generate one first');
+    return plan;
   }
 }

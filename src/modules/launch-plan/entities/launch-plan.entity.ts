@@ -7,19 +7,20 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-interface ChecklistItem {
+export interface ChecklistItem {
+  id: string;
   task: string;
   category: string;
   completed: boolean;
 }
 
-interface ScheduleItem {
+export interface ScheduleItem {
   time: string;
   task: string;
   owner: string;
 }
 
-interface RoadmapWeek {
+export interface RoadmapWeek {
   week: number;
   title: string;
   goals: string[];

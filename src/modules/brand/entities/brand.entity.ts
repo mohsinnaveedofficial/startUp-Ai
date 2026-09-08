@@ -15,7 +15,7 @@ interface NameOption {
 interface BrandApplication {
   title: string;
   description: string;
-  imageUrl: string;
+  imageUrl: string | null;
 }
 
 @Entity()

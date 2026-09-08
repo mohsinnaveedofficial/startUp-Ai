@@ -19,6 +19,7 @@ import { MarketingPlanModule } from './modules/marketing-plan/marketing-plan.mod
 import { LaunchPlanModule } from './modules/launch-plan/launch-plan.module';
 import { GrowthPlanModule } from './modules/growth-plan/growth-plan.module';
 import { CompletionProgressModule } from './modules/completion-progress/completion-progress.module';
+import { AiModule } from './modules/ai/ai.module';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { CompletionProgressModule } from './modules/completion-progress/completi
     LaunchPlanModule,
     GrowthPlanModule,
     CompletionProgressModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: JwthAuthGuard }],

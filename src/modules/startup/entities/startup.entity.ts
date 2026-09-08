@@ -16,6 +16,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Industry } from '../enums/industry.enum';
 
 @Entity()
 export class Startup {
@@ -25,8 +26,8 @@ export class Startup {
   @Column()
   name: string;
 
-  @Column()
-  industry: string;
+  @Column({ type: 'enum', enum: Industry })
+  industry: Industry;
 
   @Column({ type: 'text' })
   description: string;

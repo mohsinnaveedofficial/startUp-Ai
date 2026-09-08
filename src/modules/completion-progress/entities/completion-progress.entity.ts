@@ -19,24 +19,12 @@ export class CompletionProgress {
   @Column()
   startupId: string;
 
-  @Column({ default: 0 })
-  ideaValidation: number;
-
-  @Column({ default: 0 })
-  businessPlan: number;
-
-  @Column({ default: 0 })
-  brandDesign: number;
-
-  @Column({ default: 0 })
-  financialsPlan: number;
-
-  //   @Column({ default: 0 })
-  //   webStructure: number;
-
-  @Column({ default: 0 })
-  marketingStrategy: number;
-
-  @Column({ default: 0 })
-  launchRoadmap: number;
+  @Column({ default: 0 }) ideaValidation: number;
+  @Column({ default: 0 }) businessPlan: number;
+  @Column({ default: 0 }) brandDesign: number;
+  @Column({ default: 0 }) financialsPlan: number;
+  //   @Column({ default: 0 }) webStructure: number;
+  @Column({ default: 0 }) marketingStrategy: number;
+  @Column({ default: 0 }) launchRoadmap: number;
+  @Column({ default: 0 }) growthPlan: number;
 }

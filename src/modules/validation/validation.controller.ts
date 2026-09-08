@@ -1,34 +1,17 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Param, Req, Get } from '@nestjs/common';
 import { ValidationService } from './validation.service';
-import { CreateValidationDto } from './dto/create-validation.dto';
-import { UpdateValidationDto } from './dto/update-validation.dto';
 
-@Controller('validation')
+@Controller('startups/:startupId/idea-validation')
 export class ValidationController {
   constructor(private readonly validationService: ValidationService) {}
 
-  @Post()
-  create(@Body() createValidationDto: CreateValidationDto) {
-    return this.validationService.create(createValidationDto);
+  @Post('generate')
+  create(@Param('startupId') startupId: string, @Req() req) {
+    return this.validationService.generate(startupId, req.user.id);
   }
 
   @Get()
-  findAll() {
-    return this.validationService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.validationService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateValidationDto: UpdateValidationDto) {
-    return this.validationService.update(+id, updateValidationDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.validationService.remove(+id);
+  findone(@Param('startupId') startupId: string, @Req() req) {
+    return this.validationService.findByStartup(startupId, req.user.id);
   }
 }

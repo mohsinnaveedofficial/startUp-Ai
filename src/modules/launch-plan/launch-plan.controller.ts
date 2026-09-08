@@ -1,34 +1,30 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Param, Req } from '@nestjs/common';
 import { LaunchPlanService } from './launch-plan.service';
-import { CreateLaunchPlanDto } from './dto/create-launch-plan.dto';
-import { UpdateLaunchPlanDto } from './dto/update-launch-plan.dto';
 
-@Controller('launch-plan')
+@Controller('startups/:startupId/launch-plan')
 export class LaunchPlanController {
   constructor(private readonly launchPlanService: LaunchPlanService) {}
 
-  @Post()
-  create(@Body() createLaunchPlanDto: CreateLaunchPlanDto) {
-    return this.launchPlanService.create(createLaunchPlanDto);
+  @Post('generate')
+  create(@Param('startupId') startupId: string, @Req() req) {
+    return this.launchPlanService.generate(startupId, req.user.id);
   }
 
   @Get()
-  findAll() {
-    return this.launchPlanService.findAll();
+  get(@Param('startupId') startupId: string, @Req() req) {
+    return this.launchPlanService.findByStartup(startupId, req.user.id);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.launchPlanService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateLaunchPlanDto: UpdateLaunchPlanDto) {
-    return this.launchPlanService.update(+id, updateLaunchPlanDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.launchPlanService.remove(+id);
+  @Patch('checklist/:itemId/toggle')
+  toggle(
+    @Param('startupId') startupId: string,
+    @Param('itemId') itemId: string,
+    @Req() req,
+  ) {
+    return this.launchPlanService.toggleChecklistItem(
+      startupId,
+      req.user.id,
+      itemId,
+    );
   }
 }

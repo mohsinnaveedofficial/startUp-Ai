@@ -8,5 +8,6 @@ import { CompletionProgress } from './entities/completion-progress.entity';
   imports: [TypeOrmModule.forFeature([CompletionProgress])],
   controllers: [CompletionProgressController],
   providers: [CompletionProgressService],
+  exports: [CompletionProgressService],
 })
 export class CompletionProgressModule {}

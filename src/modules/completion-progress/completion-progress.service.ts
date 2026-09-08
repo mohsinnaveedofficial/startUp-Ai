@@ -1,26 +1,26 @@
 import { Injectable } from '@nestjs/common';
-import { CreateCompletionProgressDto } from './dto/create-completion-progress.dto';
-import { UpdateCompletionProgressDto } from './dto/update-completion-progress.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CompletionProgress } from './entities/completion-progress.entity';
+import { Repository } from 'typeorm';
+import { StartupPlanSection } from './enums/StartupPlanSection.enum';
 
 @Injectable()
 export class CompletionProgressService {
-  create(createCompletionProgressDto: CreateCompletionProgressDto) {
-    return 'This action adds a new completionProgress';
+  constructor(
+    @InjectRepository(CompletionProgress)
+    private readonly progressRepo: Repository<CompletionProgress>,
+  ) {}
+
+  async create(startUpId: string) {
+    const newProgress = this.progressRepo.create({ startupId: startUpId });
+    return await this.progressRepo.save(newProgress);
   }
 
-  findAll() {
-    return `This action returns all completionProgress`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} completionProgress`;
-  }
-
-  update(id: number, updateCompletionProgressDto: UpdateCompletionProgressDto) {
-    return `This action updates a #${id} completionProgress`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} completionProgress`;
+  async update(
+    startUpId: string,
+    section: StartupPlanSection,
+    progress: number,
+  ) {
+    await this.progressRepo.update(startUpId, { [section]: progress });
   }
 }
