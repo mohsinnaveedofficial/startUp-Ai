@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GrowthPlan } from './entities/growth-plan.entity';
@@ -16,6 +21,7 @@ export class GrowthPlanService {
     @InjectRepository(GrowthPlan)
     private readonly planRepo: Repository<GrowthPlan>,
     private readonly aiService: AiService,
+    @Inject(forwardRef(() => StartupService))
     private readonly startupService: StartupService,
     private readonly financialService: FinancialService,
     private readonly progressService: CompletionProgressService,

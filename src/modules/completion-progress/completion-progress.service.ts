@@ -21,6 +21,9 @@ export class CompletionProgressService {
     section: StartupPlanSection,
     progress: number,
   ) {
-    await this.progressRepo.update(startUpId, { [section]: progress });
+    await this.progressRepo.update(
+      { startupId: startUpId },
+      { [section]: progress },
+    );
   }
 }

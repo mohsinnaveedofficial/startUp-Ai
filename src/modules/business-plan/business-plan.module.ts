@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { BusinessPlanService } from './business-plan.service';
 import { BusinessPlanController } from './business-plan.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -13,7 +13,7 @@ import { CompletionProgressModule } from '../completion-progress/completion-prog
     TypeOrmModule.forFeature([BusinessPlan]),
     AiModule,
     ValidationModule,
-    StartupModule,
+    forwardRef(() => StartupModule),
     CompletionProgressModule,
   ],
   controllers: [BusinessPlanController],

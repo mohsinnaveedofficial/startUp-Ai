@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { LaunchPlanService } from './launch-plan.service';
 import { LaunchPlanController } from './launch-plan.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -11,10 +11,11 @@ import { CompletionProgressModule } from '../completion-progress/completion-prog
   imports: [
     TypeOrmModule.forFeature([LaunchPlan]),
     AiModule,
-    StartupModule,
+    forwardRef(() => StartupModule),
     CompletionProgressModule,
   ],
   controllers: [LaunchPlanController],
   providers: [LaunchPlanService],
+  exports: [LaunchPlanService],
 })
 export class LaunchPlanModule {}

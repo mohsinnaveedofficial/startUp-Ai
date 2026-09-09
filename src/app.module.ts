@@ -20,6 +20,8 @@ import { LaunchPlanModule } from './modules/launch-plan/launch-plan.module';
 import { GrowthPlanModule } from './modules/growth-plan/growth-plan.module';
 import { CompletionProgressModule } from './modules/completion-progress/completion-progress.module';
 import { AiModule } from './modules/ai/ai.module';
+import { GenerationJobModule } from './modules/generation-job/generation-job.module';
+import { GenerateAllModule } from './modules/generate-all/generate-all.module';
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { AiModule } from './modules/ai/ai.module';
     GrowthPlanModule,
     CompletionProgressModule,
     AiModule,
+    GenerationJobModule,
+    GenerateAllModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: JwthAuthGuard }],

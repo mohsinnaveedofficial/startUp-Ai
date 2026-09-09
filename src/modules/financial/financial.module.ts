@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { FinancialService } from './financial.service';
 import { FinancialController } from './financial.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -12,7 +12,7 @@ import { CompletionProgressModule } from '../completion-progress/completion-prog
 @Module({
   imports: [
     TypeOrmModule.forFeature([Financial]),
-    StartupModule,
+    forwardRef(() => StartupModule),
     ValidationModule,
     BusinessPlanModule,
     AiModule,

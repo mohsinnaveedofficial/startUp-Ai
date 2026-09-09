@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Financial } from './entities/financial.entity';
 import { Repository } from 'typeorm';
@@ -15,6 +20,7 @@ import { StartupPlanSection } from '../completion-progress/enums/StartupPlanSect
 export class FinancialService {
   constructor(
     @InjectRepository(Financial) private financialRepo: Repository<Financial>,
+    @Inject(forwardRef(() => StartupService))
     private readonly startupService: StartupService,
     private readonly validation: ValidationService,
     private readonly businees: BusinessPlanService,

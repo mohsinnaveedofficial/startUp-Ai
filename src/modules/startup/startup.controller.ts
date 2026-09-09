@@ -21,6 +21,11 @@ export class StartupController {
     return this.startupService.create(req.user.id, createStartupDto);
   }
 
+  @Post(':id/generate')
+  generate(@Param('id') id: string, @Req() req) {
+    return this.startupService.generate(id, req.user.id);
+  }
+
   @Get()
   findAll(@Req() req) {
     return this.startupService.findAll(req.user.id);
@@ -29,6 +34,11 @@ export class StartupController {
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req) {
     return this.startupService.findOne(id, req.user.id);
+  }
+
+  @Get(':id/detail')
+  findOneDetails(@Param('id') id: string, @Req() req) {
+    return this.startupService.findOneDetails(id, req.user.id);
   }
 
   @Patch(':id')

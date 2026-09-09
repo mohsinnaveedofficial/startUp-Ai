@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LaunchPlan } from './entities/launch-plan.entity';
 import { Repository } from 'typeorm';
@@ -16,6 +21,7 @@ export class LaunchPlanService {
     @InjectRepository(LaunchPlan)
     private readonly LaunchRepo: Repository<LaunchPlan>,
     private readonly aiService: AiService,
+    @Inject(forwardRef(() => StartupService))
     private readonly startup: StartupService,
     private readonly progressService: CompletionProgressService,
   ) {}
