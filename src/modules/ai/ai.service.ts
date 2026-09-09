@@ -23,7 +23,9 @@ export class AiService {
   async generateStructure<T>(param: GenerateStructuredParams) {
     const model = this.client.getGenerativeModel({
       model:
-        param.model ?? this.config.get('GEMINI_MODEL') ?? 'gemini-3.6-flash',
+        param.model ??
+        this.config.get('GEMINI_MODEL') ??
+        'gemini-3.5-flash-lite',
       systemInstruction: param.systemPrompt,
 
       generationConfig: {

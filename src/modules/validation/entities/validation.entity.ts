@@ -24,7 +24,7 @@ export class Validation {
   @Column()
   startupId: string;
 
-  @Column()
+  @Column('float')
   score: number;
 
   @Column()

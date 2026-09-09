@@ -22,19 +22,32 @@ export class GenerationJobService {
   }
 
   async markModuleComplete(jobId: string, moduleName: string) {
-    const job = await this.jobRepo.findOneByOrFail({ id: jobId });
-    job.completedModules = [...job.completedModules, moduleName];
-    await this.jobRepo.save(job);
+    await this.jobRepo
+      .createQueryBuilder()
+      .update(GenerationJob)
+      .set({
+        completedModules: () => `array_append("completedModules", :moduleName)`,
+      })
+      .where('id = :jobId', { jobId })
+      .setParameter('moduleName', moduleName)
+      .execute();
   }
 
   async markModuleFailed(jobId: string, moduleName: string) {
-    const job = await this.jobRepo.findOneByOrFail({ id: jobId });
-    job.failedModules = [...job.failedModules, moduleName];
-    await this.jobRepo.save(job);
+    await this.jobRepo
+      .createQueryBuilder()
+      .update(GenerationJob)
+      .set({
+        failedModules: () => `array_append("failedModules", :moduleName)`,
+      })
+      .where('id = :jobId', { jobId })
+      .setParameter('moduleName', moduleName)
+      .execute();
   }
 
   async markDone(jobId: string) {
     await this.jobRepo.update(jobId, { status: JobStatus.DONE });
+    return this.jobRepo.findOneByOrFail({ id: jobId });
   }
 
   async markFailed(jobId: string, errorMessage: string) {

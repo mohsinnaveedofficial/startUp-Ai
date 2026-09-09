@@ -10,6 +10,7 @@ import {
 } from '@nestjs/websockets';
 
 import { Server, Socket } from 'socket.io';
+import { Public } from '../auth/decorators/public.decorator';
 @WebSocketGateway({ cors: { origin: '*' } })
 export class GenerateAllGateway
   implements OnGatewayConnection, OnGatewayDisconnect
@@ -26,6 +27,7 @@ export class GenerateAllGateway
     this.logger.log(`Client disconnected: ${client.id}`);
   }
 
+  @Public()
   @SubscribeMessage('subscribe-startup')
   handleSubscribe(
     @ConnectedSocket() client: Socket,
