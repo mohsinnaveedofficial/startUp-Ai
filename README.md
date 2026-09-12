@@ -1,98 +1,183 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Startup AI Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Startup AI Backend is a NestJS and TypeScript API for turning a startup idea into a structured, AI-assisted business plan. It provides authenticated startup management, Google Gemini content generation, PostgreSQL persistence, and real-time generation progress through Socket.IO.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+The API is designed for products that help founders validate ideas and create practical startup documents such as business plans, financial projections, marketing plans, launch plans, growth plans, and brand concepts.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- JWT access-token and refresh-token authentication
+- User signup, signin, token refresh, and signout
+- Startup creation and management
+- AI-powered idea validation
+- Competitor and customer persona data
+- AI-generated brand identity and name selection
+- Business plan generation
+- Financial, marketing, launch, and growth plans
+- Startup completion progress tracking
+- PostgreSQL persistence through TypeORM
+- Structured JSON responses from Google Gemini
+- Background generation jobs with module-level status updates
+- Socket.IO events for live generation progress
 
-## Project setup
+## Technology Stack
 
-```bash
-$ npm install
-```
+- **Runtime:** Node.js
+- **Framework:** NestJS 11
+- **Language:** TypeScript
+- **Database:** PostgreSQL
+- **ORM:** TypeORM
+- **AI provider:** Google Gemini via `@google/generative-ai`
+- **Authentication:** Passport, JWT, Argon2, and bcrypt
+- **Real-time updates:** Socket.IO and NestJS WebSockets
 
-## Compile and run the project
+## Requirements
 
-```bash
-# development
-$ npm run start
+- Node.js 20 or newer
+- npm
+- PostgreSQL 14 or newer
+- A Google Gemini API key
 
-# watch mode
-$ npm run start:dev
+## Getting Started
 
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+### 1. Install dependencies
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+### 2. Configure environment variables
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Create a `.env` file in the project root:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+```env
+PORT=3000
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=startup_ai
+DB_SYNCHRONIZE=true
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+
+JWT_SECRET=replace_with_a_strong_access_token_secret
+REFRESH_JWT_SECRET=replace_with_a_strong_refresh_token_secret
+```
+
+Use `DB_SYNCHRONIZE=false` in production and manage schema changes with a migration workflow.
+
+### 3. Start the API
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Development
+npm run start:dev
+
+# Production build and start
+npm run build
+npm run start:prod
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The API listens on `http://localhost:3000` by default. Set `PORT` to use another port.
 
-## Resources
+## API Overview
 
-Check out a few resources that may come in handy when working with NestJS:
+Protected endpoints require a valid JWT access token, usually sent as:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```http
+Authorization: Bearer <access-token>
+```
 
-## Support
+### Authentication
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Method | Endpoint        | Purpose                    |
+| ------ | --------------- | -------------------------- |
+| `POST` | `/auth/signup`  | Create a user account      |
+| `POST` | `/auth/signin`  | Sign in and receive tokens |
+| `POST` | `/auth/refresh` | Refresh an access token    |
+| `POST` | `/auth/signout` | Sign out                   |
 
-## Stay in touch
+### Startup planning
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Method   | Endpoint                | Purpose                                    |
+| -------- | ----------------------- | ------------------------------------------ |
+| `POST`   | `/startup`              | Create a startup                           |
+| `GET`    | `/startup`              | List the current user's startups           |
+| `GET`    | `/startup/:id`          | Get a startup                              |
+| `GET`    | `/startup/:id/detail`   | Get startup details and generated sections |
+| `PATCH`  | `/startup/:id`          | Update a startup                           |
+| `DELETE` | `/startup/:id`          | Delete a startup                           |
+| `POST`   | `/startup/:id/generate` | Start full AI plan generation              |
 
-## License
+### Generated plan modules
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Each module exposes a `POST .../generate` endpoint and a `GET` endpoint for retrieving the generated result:
+
+- `/startups/:startupId/idea-validation`
+- `/startups/:startupId/brand`
+- `/startups/:startupId/business-plan`
+- `/startups/:startupId/financials`
+- `/startups/:startupId/marketing`
+- `/startups/:startupId/launch-plan`
+- `/startups/:startupId/growth-plan`
+
+Additional resources include `/competitor`, `/persona`, `/user`, and `/completion-progress`.
+
+## Full Generation Workflow
+
+Calling `POST /startup/:id/generate` creates a generation job and processes the startup plan in stages. The workflow generates idea validation first, then business plan and brand data, followed by financials, marketing, launch, and growth plans.
+
+The generation gateway uses Socket.IO. A client can subscribe to a startup room by emitting:
+
+```text
+subscribe-startup
+```
+
+with the startup ID as the message body. The server then emits:
+
+- `module-update` when an individual module completes or fails
+- `generation-done` when the complete workflow finishes
+- `generation-failed` when the workflow fails
+
+## Available Scripts
+
+```bash
+npm run start        # Start the API
+npm run start:dev    # Start in watch mode
+npm run start:debug  # Start with the Node debugger
+npm run build        # Compile TypeScript
+npm run start:prod   # Run the compiled application
+npm run lint         # Lint and autofix TypeScript files
+npm run test         # Run unit tests
+npm run test:e2e     # Run end-to-end tests
+npm run test:cov     # Generate test coverage
+```
+
+## Project Structure
+
+```text
+src/
+  modules/
+    ai/                 Google Gemini integration
+    auth/               JWT authentication and Passport strategies
+    startup/            Startup CRUD and generation entry point
+    validation/         Idea validation
+    business-plan/      Business plan generation
+    brand/              Brand generation
+    financial/          Financial plan generation
+    marketing-plan/     Marketing plan generation
+    launch-plan/        Launch plan generation
+    growth-plan/        Growth plan generation
+    generation-job/     Background generation job tracking
+    generate-all/       Full workflow orchestration and WebSocket events
+```
+
+## Security and Production Notes
+
+- Store secrets in environment variables and never commit `.env` files.
+- Use strong, unique values for `JWT_SECRET` and `REFRESH_JWT_SECRET`.
+- Set `DB_SYNCHRONIZE=false` in production.
+- Restrict the WebSocket CORS origin before deploying publicly.
+- Add rate limiting and request logging at the edge or API gateway for production workloads.
