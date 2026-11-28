@@ -10,7 +10,7 @@ export class BusinessPlanController {
     return this.businessPlanService.generate(id, req.user.id);
   }
 
-  @Get('startupId')
+  @Get()
   findOne(@Param('startupId') id: string, @Req() req) {
     return this.businessPlanService.findByStartup(id, req.user.id);
   }

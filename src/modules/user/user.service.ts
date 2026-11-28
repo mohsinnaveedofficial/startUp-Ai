@@ -1,9 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+import { PlanType } from './enums/plan.enum';
 
 @Injectable()
 export class UserService {
@@ -47,9 +54,85 @@ export class UserService {
         hashRefreshToken: true,
         id: true,
         phoneNumber: true,
+        plan: true,
         profileImage: true,
         updatedAt: true,
       },
     });
+  }
+
+  async updateProfile(
+    id: string,
+    dto: {
+      name?: string;
+      email?: string;
+      bio?: string;
+      phoneNumber?: string;
+      plan?: PlanType;
+    },
+  ) {
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (dto.name !== undefined) user.name = dto.name;
+    if (dto.email !== undefined) user.email = dto.email;
+    if (dto.bio !== undefined) user.bio = dto.bio;
+    if (dto.phoneNumber !== undefined) user.phoneNumber = dto.phoneNumber;
+    if (dto.plan !== undefined) {
+      if (!Object.values(PlanType).includes(dto.plan)) {
+        throw new BadRequestException('Invalid plan');
+      }
+      user.plan = dto.plan;
+    }
+    try {
+      const saved = await this.userRepo.save(user);
+      return this.toProfile(saved);
+    } catch (error) {
+      if (error.code === '23505') {
+        throw new ConflictException('Email already exists');
+      }
+      throw error;
+    }
+  }
+
+  async changePassword(
+    id: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await this.userRepo.save(user);
+    return { message: 'Password updated' };
+  }
+
+  async remove(id: string) {
+    const deleted = await this.userRepo.delete(id);
+    if (!deleted.affected) {
+      throw new NotFoundException('User not found');
+    }
+    return { message: 'Account deleted' };
+  }
+
+  private toProfile(user: User) {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      bio: user.bio,
+      phoneNumber: user.phoneNumber,
+      profileImage: user.profileImage,
+      plan: user.plan,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
   }
 }
