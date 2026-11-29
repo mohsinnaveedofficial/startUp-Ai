@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -44,7 +43,7 @@ export class UserService {
   }
 
   async findOne(id: string) {
-    return this.userRepo.findOne({
+    const user = await this.userRepo.findOne({
       where: { id },
       select: {
         name: true,
@@ -59,6 +58,12 @@ export class UserService {
         updatedAt: true,
       },
     });
+    if (!user) return user;
+    return {
+      ...user,
+      projectLimit: user.plan === PlanType.FREE ? 1 : [PlanType.PLUS, PlanType.STARTER].includes(user.plan) ? 5 : 20,
+      features: { website: user.plan !== PlanType.FREE, logoGeneration: user.plan !== PlanType.FREE },
+    };
   }
 
   async updateProfile(
@@ -68,7 +73,6 @@ export class UserService {
       email?: string;
       bio?: string;
       phoneNumber?: string;
-      plan?: PlanType;
     },
   ) {
     const user = await this.userRepo.findOne({ where: { id } });
@@ -79,12 +83,6 @@ export class UserService {
     if (dto.email !== undefined) user.email = dto.email;
     if (dto.bio !== undefined) user.bio = dto.bio;
     if (dto.phoneNumber !== undefined) user.phoneNumber = dto.phoneNumber;
-    if (dto.plan !== undefined) {
-      if (!Object.values(PlanType).includes(dto.plan)) {
-        throw new BadRequestException('Invalid plan');
-      }
-      user.plan = dto.plan;
-    }
     try {
       const saved = await this.userRepo.save(user);
       return this.toProfile(saved);
@@ -131,6 +129,8 @@ export class UserService {
       phoneNumber: user.phoneNumber,
       profileImage: user.profileImage,
       plan: user.plan,
+      projectLimit: user.plan === PlanType.FREE ? 1 : [PlanType.PLUS, PlanType.STARTER].includes(user.plan) ? 5 : 20,
+      features: { website: user.plan !== PlanType.FREE, logoGeneration: user.plan !== PlanType.FREE },
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

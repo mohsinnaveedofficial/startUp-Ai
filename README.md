@@ -181,3 +181,25 @@ src/
 - Set `DB_SYNCHRONIZE=false` in production.
 - Restrict the WebSocket CORS origin before deploying publicly.
 - Add rate limiting and request logging at the edge or API gateway for production workloads.
+# Stripe billing setup
+
+Paid subscriptions use Stripe Checkout and the Stripe Billing Portal. Set these backend environment variables before calling the billing endpoints:
+
+```env
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_PLUS_PRICE_ID=price_...
+STRIPE_PRO_PRICE_ID=price_...
+FRONTEND_URL=http://localhost:5173
+```
+
+Create recurring monthly (or annual) prices in Stripe and use the corresponding Price IDs. Register `POST /billing/webhook` as a Stripe webhook endpoint and subscribe it to `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`. The webhook must reach this route without a proxy changing the request body.
+
+Authenticated API flow:
+
+- `GET /billing/plans` returns the plan rules: Free (1 project), Plus (5), and Pro (20), plus website/logo eligibility flags for future modules.
+- `POST /billing/checkout` with `{ "plan": "PLUS" }` or `{ "plan": "PRO" }` returns a Stripe Checkout URL for a new subscription, or updates an existing subscription with proration.
+- `POST /billing/portal` returns a Stripe Billing Portal URL for payment method and cancellation management.
+- `GET /user` reports the current plan, project limit, and feature eligibility. The API does not accept plan changes through profile updates; Stripe webhooks set paid access.
+
+The backend applies project limits when creating a startup. Configure the Stripe Customer Portal in the Stripe Dashboard to enable the self-service actions you want customers to take.

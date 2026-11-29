@@ -14,6 +14,8 @@ import { UserService } from '../user/user.service';
 import { CompletionProgressService } from '../completion-progress/completion-progress.service';
 import { GenerationJobService } from '../generation-job/generation-job.service';
 import { GenerateAllService } from '../generate-all/generate-all.service';
+import { PlanType } from '../user/enums/plan.enum';
+import { ForbiddenException } from '@nestjs/common';
 
 @Injectable()
 export class StartupService {
@@ -30,6 +32,11 @@ export class StartupService {
     const user = await this.userService.findOne(userId);
     if (!user) {
       throw new NotFoundException('User not found');
+    }
+    const projectLimit = user.plan === PlanType.FREE ? 1 : [PlanType.PLUS, PlanType.STARTER].includes(user.plan) ? 5 : 20;
+    const projectCount = await this.startUprepo.count({ where: { user: { id: user.id } } });
+    if (projectCount >= projectLimit) {
+      throw new ForbiddenException(`Your ${user.plan} plan allows up to ${projectLimit} projects. Upgrade your plan to create more.`);
     }
     const startUp = this.startUprepo.create({
       ...createStartupDto,
