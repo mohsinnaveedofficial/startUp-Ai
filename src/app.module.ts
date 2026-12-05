@@ -22,6 +22,7 @@ import { CompletionProgressModule } from './modules/completion-progress/completi
 import { AiModule } from './modules/ai/ai.module';
 import { GenerationJobModule } from './modules/generation-job/generation-job.module';
 import { GenerateAllModule } from './modules/generate-all/generate-all.module';
+import { BillingModule } from './modules/billing/billing.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { GenerateAllModule } from './modules/generate-all/generate-all.module';
     AiModule,
     GenerationJobModule,
     GenerateAllModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: JwthAuthGuard }],

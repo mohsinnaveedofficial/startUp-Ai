@@ -1,6 +1,5 @@
 import { Body, Controller, Delete, Get, Patch, Post, Req } from '@nestjs/common';
 import { UserService } from './user.service';
-import { PlanType } from './enums/plan.enum';
 
 @Controller('user')
 export class UserController {
@@ -23,7 +22,6 @@ export class UserController {
       email?: string;
       bio?: string;
       phoneNumber?: string;
-      plan?: PlanType;
     },
   ) {
     return this.userService.updateProfile(req.user.id, body);
