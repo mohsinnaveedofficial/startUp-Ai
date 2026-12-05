@@ -33,35 +33,68 @@ export class BillingService {
     }
     const user = await this.getUser(userId);
     const price = this.getPriceId(dto.plan);
+    const planRank: Record<string, number> = {
+      [PlanType.FREE]: 0,
+      [PlanType.PLUS]: 1,
+      [PlanType.STARTER]: 1,
+      [PlanType.PRO]: 2,
+    };
+    if ((planRank[dto.plan] ?? 0) < (planRank[user.plan] ?? 0)) {
+      throw new BadRequestException('You can only upgrade to the same or a higher plan');
+    }
     const baseUrl = this.config.get<string>('FRONTEND_URL');
     if (!baseUrl && (!dto.successUrl || !dto.cancelUrl)) {
       throw new BadRequestException('Configure FRONTEND_URL or provide successUrl and cancelUrl');
     }
     const successUrl = dto.successUrl ?? `${baseUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = dto.cancelUrl ?? `${baseUrl}/billing/cancel`;
+    const stripe = this.stripeClient();
 
     if (user.stripeSubscriptionId && ['active', 'trialing', 'past_due'].includes(user.stripeSubscriptionStatus ?? '')) {
-      const stripe = this.stripeClient();
-      const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
-      const item = subscription.items.data[0];
-      if (!item) throw new BadRequestException('Subscription has no price item');
-      const updated = await stripe.subscriptions.update(subscription.id, {
-        items: [{ id: item.id, price }],
-        proration_behavior: 'create_prorations',
-        metadata: { userId, plan: dto.plan },
-      });
-      await this.syncSubscription(updated);
-      return { subscriptionId: updated.id, plan: dto.plan, updated: true };
+      try {
+        const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+        const item = subscription.items.data[0];
+        if (!item) throw new BadRequestException('Subscription has no price item');
+        const updated = await stripe.subscriptions.update(subscription.id, {
+          items: [{ id: item.id, price }],
+          proration_behavior: 'always_invoice',
+          payment_behavior: 'error_if_incomplete',
+          metadata: { userId, plan: dto.plan },
+        });
+        await this.syncSubscription(updated);
+        return {
+          subscriptionId: updated.id,
+          plan: dto.plan,
+          updated: true,
+          confirmed: true,
+          subscriptionStatus: updated.status,
+        };
+      } catch (error) {
+        if (!this.isMissingStripeResource(error)) throw error;
+        // Stored Stripe IDs can become stale when switching between test/live keys
+        // or Stripe accounts. Clear them and start a new Checkout flow below.
+        user.stripeSubscriptionId = null;
+        user.stripeSubscriptionStatus = null;
+        user.plan = PlanType.FREE;
+      }
     }
 
     let customerId = user.stripeCustomerId;
+    if (customerId) {
+      try {
+        await stripe.customers.retrieve(customerId);
+      } catch (error) {
+        if (!this.isMissingStripeResource(error)) throw error;
+        customerId = null;
+      }
+    }
     if (!customerId) {
-      const customer = await this.stripeClient().customers.create({ email: user.email, name: user.name, metadata: { userId } });
+      const customer = await stripe.customers.create({ email: user.email, name: user.name, metadata: { userId } });
       customerId = customer.id;
       user.stripeCustomerId = customerId;
-      await this.users.save(user);
     }
-    const session = await this.stripeClient().checkout.sessions.create({
+    await this.users.save(user);
+    const session = await stripe.checkout.sessions.create({
       mode: 'subscription', customer: customerId,
       line_items: [{ price, quantity: 1 }], success_url: successUrl, cancel_url: cancelUrl,
       client_reference_id: userId,
@@ -78,6 +111,40 @@ export class BillingService {
     if (!returnUrl) throw new BadRequestException('Configure FRONTEND_URL or provide returnUrl');
     const session = await this.stripeClient().billingPortal.sessions.create({ customer: user.stripeCustomerId, return_url: returnUrl });
     return { url: session.url };
+  }
+
+  async confirmCheckout(userId: string, sessionId: string) {
+    const stripe = this.stripeClient();
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ['subscription'],
+    });
+    const sessionUserId = session.client_reference_id ?? session.metadata?.userId;
+    if (sessionUserId !== userId || session.mode !== 'subscription') {
+      throw new UnauthorizedException('Checkout session does not belong to this user');
+    }
+    if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+      return { confirmed: false, paymentStatus: session.payment_status };
+    }
+
+    const subscriptionId = typeof session.subscription === 'string'
+      ? session.subscription
+      : session.subscription?.id;
+    if (!subscriptionId) return { confirmed: false, paymentStatus: session.payment_status };
+
+    const subscription = typeof session.subscription === 'object' && session.subscription
+      ? session.subscription
+      : await stripe.subscriptions.retrieve(subscriptionId);
+    if (subscription.status !== 'active' && subscription.status !== 'trialing') {
+      return { confirmed: false, paymentStatus: session.payment_status, subscriptionStatus: subscription.status };
+    }
+
+    await this.syncSubscription(subscription, userId);
+    const user = await this.getUser(userId);
+    return {
+      confirmed: user.plan === PlanType.PLUS || user.plan === PlanType.PRO,
+      plan: user.plan,
+      subscriptionStatus: user.stripeSubscriptionStatus,
+    };
   }
 
   async handleWebhook(rawBody: Buffer | undefined, signature: string | undefined) {
@@ -155,5 +222,9 @@ export class BillingService {
     const key = this.config.get<string>('STRIPE_SECRET_KEY');
     if (!key) throw new InternalServerErrorException('STRIPE_SECRET_KEY is not configured');
     return new Stripe(key);
+  }
+
+  private isMissingStripeResource(error: unknown): boolean {
+    return error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'resource_missing';
   }
 }

@@ -41,13 +41,13 @@ export class User {
   @Column({ type: 'enum', enum: PlanType, default: PlanType.FREE })
   plan: PlanType;
 
-  @Column({ nullable: true, unique: true })
+  @Column({ type: 'varchar', nullable: true, unique: true })
   stripeCustomerId?: string | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   stripeSubscriptionId?: string | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   stripeSubscriptionStatus?: string | null;
 
   @Column({ nullable: true, type: 'timestamptz' })

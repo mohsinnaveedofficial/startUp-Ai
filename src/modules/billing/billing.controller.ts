@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, Post, Req } from '@nestjs/common';
 import { BillingService } from './billing.service';
-import { CreateCheckoutDto, CreatePortalDto } from './dto/create-checkout.dto';
+import { ConfirmCheckoutDto, CreateCheckoutDto, CreatePortalDto } from './dto/create-checkout.dto';
 import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('billing')
@@ -15,6 +15,11 @@ export class BillingController {
   @Post('checkout')
   createCheckout(@Req() req, @Body() body: CreateCheckoutDto) {
     return this.billingService.createCheckout(req.user.id, body);
+  }
+
+  @Post('confirm-checkout')
+  confirmCheckout(@Req() req, @Body() body: ConfirmCheckoutDto) {
+    return this.billingService.confirmCheckout(req.user.id, body.sessionId);
   }
 
   @Post('portal')

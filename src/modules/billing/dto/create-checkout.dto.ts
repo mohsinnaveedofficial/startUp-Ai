@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsUrl } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
 import { PlanType } from '../../user/enums/plan.enum';
 
 export class CreateCheckoutDto {
@@ -18,4 +18,10 @@ export class CreatePortalDto {
   @IsOptional()
   @IsUrl({ require_tld: false })
   returnUrl?: string;
+}
+
+export class ConfirmCheckoutDto {
+  @IsString()
+  @IsNotEmpty()
+  sessionId: string;
 }
