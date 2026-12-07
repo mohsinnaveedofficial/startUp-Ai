@@ -41,6 +41,18 @@ export class User {
   @Column({ type: 'enum', enum: PlanType, default: PlanType.FREE })
   plan: PlanType;
 
+  @Column({ type: 'varchar', nullable: true, unique: true })
+  stripeCustomerId?: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  stripeSubscriptionId?: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  stripeSubscriptionStatus?: string | null;
+
+  @Column({ nullable: true, type: 'timestamptz' })
+  subscriptionCurrentPeriodEnd?: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
