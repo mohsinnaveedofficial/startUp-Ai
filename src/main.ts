@@ -1,9 +1,11 @@
+import { setupObservability } from './observability';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
+  setupObservability(app);
 
   app.enableCors({
     origin: true,
