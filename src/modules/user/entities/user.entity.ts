@@ -11,7 +11,7 @@ import {
 import * as bycrpt from 'bcrypt';
 import { PlanType } from '../enums/plan.enum';
 import { Startup } from 'src/modules/startup/entities/startup.entity';
-
+//user
 @Entity()
 export class User {
   @PrimaryGeneratedColumn('uuid')
