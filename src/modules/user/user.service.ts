@@ -10,6 +10,7 @@ import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { PlanType } from './enums/plan.enum';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class UserService {
@@ -25,6 +26,39 @@ export class UserService {
     });
 
     return await this.userRepo.save(user);
+  }
+
+  async findOrCreateGoogleUser(profile: {
+    email: string;
+    name: string;
+    profileImage?: string;
+  }) {
+    const email = profile.email.toLowerCase();
+    const existing = await this.userRepo
+      .createQueryBuilder('user')
+      .where('LOWER(user.email) = :email', { email })
+      .getOne();
+    if (existing) return existing;
+
+    const user = this.userRepo.create({
+      name: profile.name,
+      email,
+      profileImage: profile.profileImage,
+      passwordHash: randomBytes(32).toString('hex'),
+    });
+
+    try {
+      return await this.userRepo.save(user);
+    } catch (error) {
+      if (error.code === '23505') {
+        const account = await this.userRepo
+          .createQueryBuilder('user')
+          .where('LOWER(user.email) = :email', { email })
+          .getOne();
+        if (account) return account;
+      }
+      throw error;
+    }
   }
 
   async findByEmail(email: string) {

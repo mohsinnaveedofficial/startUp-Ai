@@ -2,10 +2,25 @@ import { setupObservability } from './observability';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import session from 'express-session';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
   setupObservability(app);
+  app.use(
+    session({
+      secret:
+        process.env.GOOGLE_OAUTH_SESSION_SECRET || process.env.JWT_SECRET || '',
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 10 * 60 * 1000,
+      },
+    }),
+  );
 
   app.enableCors({
     origin: true,
@@ -24,4 +39,4 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();

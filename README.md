@@ -7,11 +7,13 @@ The API is designed for products that help founders validate ideas and create pr
 ## Features
 
 - JWT access-token and refresh-token authentication
+- Google sign-in using verified Google ID tokens
 - User signup, signin, token refresh, and signout
 - Startup creation and management
 - AI-powered idea validation
 - Competitor and customer persona data
 - AI-generated brand identity and name selection
+- AI-generated, regeneratable SVG brand logos
 - Business plan generation
 - Financial, marketing, launch, and growth plans
 - Startup completion progress tracking
@@ -48,7 +50,7 @@ npm install
 
 ### 2. Configure environment variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the backend project root and replace the placeholders:
 
 ```env
 PORT=3000
@@ -65,9 +67,18 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 JWT_SECRET=replace_with_a_strong_access_token_secret
 REFRESH_JWT_SECRET=replace_with_a_strong_refresh_token_secret
+GOOGLE_CLIENT_ID=your_google_oauth_web_client_id
+GOOGLE_CLIENT_SECRET=your_google_oauth_web_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:3000/auth/google/callback
+FRONTEND_URL=http://localhost:3001
+GOOGLE_OAUTH_SESSION_SECRET=replace_with_a_long_random_session_secret
+GOOGLE_APP_EMAIL=your_google_account@gmail.com
+GOOGLE_APP_PASSWORD=replace_with_16_character_google_app_password
 ```
 
 Use `DB_SYNCHRONIZE=false` in production and manage schema changes with a migration workflow.
+Create a Google OAuth **Web application** client and configure its exact authorized redirect URI to match `GOOGLE_REDIRECT_URI`. Keep both the OAuth client ID and client secret on the backend; the frontend starts sign-in by redirecting to `/auth/google` and does not need Google credentials. `FRONTEND_URL` must be the frontend origin. For local defaults, the backend uses port 3000 and the frontend uses port 3001. `GOOGLE_OAUTH_SESSION_SECRET` must be a long random secret; if omitted, the backend falls back to `JWT_SECRET`. For existing databases, migrate `brand.logoLightUrl` and `brand.logoDarkUrl` to `text` before enabling generated logos.
+`GOOGLE_APP_PASSWORD` is only for SMTP/email integration and is not used by the current Google sign-in flow. Google sign-in requires `GOOGLE_CLIENT_ID`. Keep real credentials in `.env` and never commit them.
 
 ### 3. Start the API
 
@@ -89,6 +100,8 @@ Protected endpoints require a valid JWT access token, usually sent as:
 ```http
 Authorization: Bearer <access-token>
 ```
+
+`GET /auth/google` starts the Passport Google OAuth flow and `GET /auth/google/callback` verifies the response and returns an app session to the frontend callback page. `POST /startups/:startupId/brand/logo/generate` creates or regenerates a logo for paid plans.
 
 ### Authentication
 

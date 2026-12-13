@@ -19,6 +19,11 @@ export class BrandController {
     return this.brandService.generate(id, req.user.id);
   }
 
+  @Post('logo/generate')
+  generateLogo(@Param('startupId') id: string, @Req() req) {
+    return this.brandService.generateLogo(id, req.user.id);
+  }
+
   @Get()
   findOne(@Param('startupId') id: string, @Req() req) {
     return this.brandService.findByStartup(id, req.user.id);

@@ -15,6 +15,11 @@ import { compare } from 'bcrypt';
 import { AuthJwtPayload } from './types/auth-jwtPayload';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 
+function hasDatabaseErrorCode(error: unknown, expectedCode: string): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  return Object.getOwnPropertyDescriptor(error, 'code')?.value === expectedCode;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -30,8 +35,8 @@ export class AuthService {
     try {
       const user = await this.userService.create(createUserDto);
       return user;
-    } catch (error) {
-      if (error.code === '23505') {
+    } catch (error: unknown) {
+      if (hasDatabaseErrorCode(error, '23505')) {
         throw new ConflictException('Email already exists');
       }
       throw error;

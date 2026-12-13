@@ -6,11 +6,13 @@ import { Brand } from './entities/brand.entity';
 import { AiModule } from '../ai/ai.module';
 import { StartupModule } from '../startup/startup.module';
 import { CompletionProgressModule } from '../completion-progress/completion-progress.module';
+import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Brand]),
     AiModule,
+    UserModule,
     forwardRef(() => StartupModule),
     CompletionProgressModule,
   ],

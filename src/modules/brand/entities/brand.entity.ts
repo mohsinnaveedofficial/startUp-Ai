@@ -36,10 +36,10 @@ export class Brand {
   @Column({ nullable: true })
   selectedName?: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, type: 'text' })
   logoLightUrl?: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, type: 'text' })
   logoDarkUrl?: string;
 
   @Column()
