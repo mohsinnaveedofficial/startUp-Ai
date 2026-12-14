@@ -7,6 +7,7 @@ import session from 'express-session';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
   setupObservability(app);
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.use(
     session({
       secret:
