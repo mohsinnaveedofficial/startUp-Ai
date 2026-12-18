@@ -38,7 +38,7 @@ export class UserService {
       .createQueryBuilder('user')
       .where('LOWER(user.email) = :email', { email })
       .getOne();
-    if (existing) return existing;
+    if (existing) return { user: existing, isNewUser: false };
 
     const user = this.userRepo.create({
       name: profile.name,
@@ -48,14 +48,14 @@ export class UserService {
     });
 
     try {
-      return await this.userRepo.save(user);
+      return { user: await this.userRepo.save(user), isNewUser: true };
     } catch (error) {
       if (error.code === '23505') {
         const account = await this.userRepo
           .createQueryBuilder('user')
           .where('LOWER(user.email) = :email', { email })
           .getOne();
-        if (account) return account;
+        if (account) return { user: account, isNewUser: false };
       }
       throw error;
     }

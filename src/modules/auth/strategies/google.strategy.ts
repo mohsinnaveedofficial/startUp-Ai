@@ -36,12 +36,12 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       throw new UnauthorizedException('Google email must be verified');
     }
 
-    const user = await this.userService.findOrCreateGoogleUser({
+    const { user, isNewUser } = await this.userService.findOrCreateGoogleUser({
       email,
       name: profile.displayName || email.split('@')[0],
       profileImage: profile.photos?.[0]?.value,
     });
 
-    return { id: user.id };
+    return { id: user.id, isNewUser };
   }
 }

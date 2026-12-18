@@ -19,7 +19,7 @@ import { LocalAuthGuard } from './guards/local-auth/local-auth.guard';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 
 interface AuthenticatedRequest extends Request {
-  user: { id: string };
+  user: { id: string; isNewUser?: boolean };
 }
 
 @Controller('auth')
@@ -71,6 +71,7 @@ export class AuthController {
     callbackUrl.hash = new URLSearchParams({
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,
+      isNewUser: String(request.user.isNewUser === true),
     }).toString();
     response.setHeader('Cache-Control', 'no-store');
     return response.redirect(callbackUrl.toString());
